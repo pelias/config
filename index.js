@@ -3,6 +3,7 @@ const path = require('path');
 const _ = require('lodash');
 
 const Joi = require('joi');
+const toElasticsearchClientOptions = require('./lib/elasticsearch');
 
 const default_config = require( __dirname + '/config/defaults.json' );
 let localpath = process.env.HOME + '/pelias.json'; // default location of pelias.json
@@ -93,6 +94,7 @@ module.exports = {
   generate: generate,
   generateCustom: generateCustom,
   generateDefaults: generateDefaults,
+  toElasticsearchClientOptions: toElasticsearchClientOptions,
   setLocalPath: function( p ){
     localpath = p.replace( '~', process.env.HOME );
     return localpath;
