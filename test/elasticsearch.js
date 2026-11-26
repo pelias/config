@@ -132,6 +132,46 @@ module.exports.tests.settings = test => {
   });
 };
 
+module.exports.tests.warnings = test => {
+  const warnings = esclient => {
+    const original = console.warn;
+    const messages = [];
+    console.warn = message => messages.push(message);
+    try {
+      toClientOptions(esclient);
+    } finally {
+      console.warn = original;
+    }
+    return messages;
+  };
+
+  test('no warning for the default config', t => {
+    t.deepEqual(warnings(config.generateDefaults().esclient), []);
+    t.end();
+  });
+
+  test('no warning for a modern config merged with the defaults', t => {
+    const merged = config.generateCustom({ esclient: { nodes: ['http://es:9200'] } });
+    t.deepEqual(warnings(merged.esclient), []);
+    t.end();
+  });
+
+  test('one warning names the legacy settings without their values', t => {
+    const merged = config.generateCustom({ esclient: { hosts: [{ host: 'es' }], httpAuth: 'user:secret' } });
+    const messages = warnings(merged.esclient);
+    t.equal(messages.length, 1);
+    t.match(messages[0], /detected: hosts, httpAuth\. /);
+    t.notOk(messages[0].includes('secret'));
+    t.end();
+  });
+
+  test('legacy settings are reported alongside modern ones', t => {
+    const messages = warnings({ node: 'http://es:9200', ssl: { rejectUnauthorized: false } });
+    t.match(messages[0], /detected: ssl\. /);
+    t.end();
+  });
+};
+
 module.exports.all = tape => {
   function test(name, testFunction) {
     return tape(`toElasticsearchClientOptions: ${name}`, testFunction);
