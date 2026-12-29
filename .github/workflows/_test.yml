@@ -18,4 +18,5 @@ jobs:
         run: |
           [[ -f ./bin/ci-setup ]] && ./bin/ci-setup
           npm install
-          npm run ci
+          # Exercise the suite with a developer-style override inherited from the shell.
+          PELIAS_CONFIG="$PWD/test/nonexistent-user-config.json" npm run ci
